@@ -58,8 +58,8 @@
     "sync:currency-wars": "bun scripts/sync-currency-wars.ts"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.4",
-    "prettier": "^3.9.10",
+    "@types/bun": "^1.4.5",
+    "prettier": "^3.10.1",
     "sharp": "0.35.5",
     "typescript": "7.0.2",
     "zod": "^4.6.7"
