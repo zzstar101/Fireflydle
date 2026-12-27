@@ -148,17 +148,13 @@ const collectionDetailCopy = {
  * 图鉴卡片图：优先用 character-art 索引里的超分头像（覆盖新角色/皮肤角色），
  * 其次是 StarRailRes 头像（只有数字官方 ID 才有），最后退回角色头像。
  */
-function collectionImageSrc(
-  character: CollectionCharacter,
+export function collectionImageSrc(
+  character: Pick<CollectionCharacter, "id" | "assets">,
   heads: Record<string, string> | null,
 ): string {
   const head = heads?.[character.id];
   if (head) return head;
-  const path =
-    character.officialId && /^\d+$/.test(character.officialId)
-      ? `/assets/collection/${character.officialId}.png`
-      : character.assets.portraitPath || character.assets.avatarPath;
-  return assetUrl(path);
+  return assetUrl(character.assets.avatarPath);
 }
 
 export const pathRewardImages: Record<string, string> = {

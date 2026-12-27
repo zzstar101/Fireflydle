@@ -36,6 +36,7 @@ import {
   npcSummary,
 } from "@fireflydle/game-data";
 import { getEnabledCharacters, getTargetPool } from "../lib/db";
+import { challengePortraitPath } from "./portrait";
 import { ApiProblem } from "../lib/http";
 
 interface EndlessRunRow {
@@ -119,10 +120,7 @@ function portraitImagePath(entity: EndlessEntity, roundNumber: number): string {
   for (const character of entity.id) hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
   const variantIndex = variants.length > 0 ? hash % (variants.length + 1) : 0;
   if (variantIndex > 0) return variants[variantIndex - 1]!.imagePath;
-  const officialId = (entity as { officialId?: unknown }).officialId;
-  return typeof officialId === "string" && officialId.length > 0
-    ? `/assets/portraits/${officialId}.png`
-    : (entity as unknown as { assets: { portraitPath: string } }).assets.portraitPath;
+  return challengePortraitPath(entity as EndlessEntity & { assets: { portraitPath: string } });
 }
 
 function createPortraitGuessResult(

@@ -3,6 +3,7 @@ import { Hono, type Context } from "hono";
 import { getCharacter, getEnabledCharacters } from "../lib/db";
 import { ApiProblem, ok } from "../lib/http";
 import type { AppContext } from "../types";
+import { challengePortraitPath } from "../services/portrait";
 import { requireAuth } from "../services/auth";
 import {
   contentManifest,
@@ -39,7 +40,10 @@ characterRoutes.get("/portrait-roster", async (context) => {
   const characters = await getEnabledCharacters(context.env.DB);
   const allowed = new Set(characters.map((character) => character.id));
   return ok(context, {
-    characters,
+    characters: characters.map((character) => ({
+      ...character,
+      assets: { ...character.assets, portraitPath: challengePortraitPath(character) },
+    })),
     skins: characterSkins.filter((skin) => allowed.has(skin.characterId)),
   });
 });

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import manifest from "../apps/web/public/assets/manifest.json";
+import characters from "../packages/game-data/src/generated/characters.json";
 import { generateResponsiveVariants } from "./responsive-assets";
 
 const publicRoot = new URL("../apps/web/public/", import.meta.url);
@@ -16,7 +17,14 @@ describe("响应式头像发布物", () => {
       format?: string;
     }>;
     const variants = files.filter((file) => file.width !== undefined);
-    expect(variants).toHaveLength(94 * 3 * 2);
+    const expectedPaths = characters.flatMap(({ assets }) =>
+      [40, 80, 160].flatMap((width) =>
+        ["avif", "webp"].map((format) =>
+          assets.avatarPath.replace(/\.[^.]+$/, `-${width}.${format}`),
+        ),
+      ),
+    );
+    expect(variants.map((file) => file.path).sort()).toEqual(expectedPaths.sort());
     expect(new Set(variants.map((file) => file.width))).toEqual(new Set([40, 80, 160]));
     expect(new Set(variants.map((file) => file.format))).toEqual(new Set(["avif", "webp"]));
 

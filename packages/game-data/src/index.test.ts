@@ -97,10 +97,10 @@ describe("4.6 角色同步", () => {
 });
 
 describe("4.7 角色同步", () => {
-  test("星神★阿哈进入普通角色题池并使用官方内容身份", () => {
+  test("星神★阿哈使用正式游戏 ID 并保留原有题库标识", () => {
     const aha = characters.find((character) => character.id === "aeon-aha");
     expect(aha).toMatchObject({
-      officialId: "hoyo:89",
+      officialId: "1511",
       names: { "zh-CN": "星神★阿哈", en: "Aeon ★ Aha", ja: "星神★アッハ" },
       element: "quantum",
       path: "elation",
@@ -108,6 +108,25 @@ describe("4.7 角色同步", () => {
       releaseVersionId: "4.7",
     });
     expect(aha?.targetEligible).toBeTrue();
+  });
+});
+
+describe("4.8 角色同步", () => {
+  test.each([
+    ["ellen", "1514", "艾莲", "ice", "destruction", "ailian"],
+    ["astra-yao", "1515", "耀嘉音", "quantum", "harmony", "yaojiayin"],
+  ])("%s 可作为普通题答案并支持拼音搜索", (id, officialId, name, element, path, query) => {
+    expect(characters.find((character) => character.id === id)).toMatchObject({
+      officialId,
+      names: { "zh-CN": name },
+      element,
+      path,
+      rarity: 5,
+      releaseVersionId: "4.8",
+      enabled: true,
+      targetEligible: true,
+    });
+    expect(matchingIds(query)).toContain(id);
   });
 });
 

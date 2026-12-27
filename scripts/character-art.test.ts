@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
+import { challengePortraitPath } from "../apps/api/src/services/portrait";
 import artIndex from "../apps/web/public/assets/character-art/index.json";
 import manifest from "../apps/web/public/assets/manifest.json";
 import characters from "../packages/game-data/src/generated/characters.json";
@@ -226,12 +227,27 @@ describe("立绘点云编码（u8-xyb）", () => {
 });
 
 describe("高清角色图（character-art）", () => {
-  it("索引覆盖全部有官方图标的可用角色", () => {
-    const withIcon = playable.filter((character) => /^\d+$/.test(character.officialId));
+  it("每个角色都有高清头像或已审核的普通头像，立绘挑战始终有可用题图", async () => {
     expect(index.version).toBe(1);
-    expect(entries.length).toBeGreaterThanOrEqual(92);
-    expect(withIcon.length).toBeGreaterThanOrEqual(92);
-    expect(new Set(Object.keys(index.characters))).toEqual(new Set(withIcon.map((c) => c.id)));
+    // 仅允许尚未制作高清图的角色使用同步头像，防止已发布的高清图意外丢失。
+    const avatarOnly = new Set(["aeon-aha", "astra-yao", "ellen"]);
+    for (const character of playable) {
+      const art = index.characters[character.id];
+      if (!art) {
+        expect(avatarOnly.has(character.id), character.id).toBe(true);
+        expect(await sha256Of(localPath(character.assets.avatarPath))).toBe(
+          character.assets.sha256,
+        );
+      }
+      const original = `/assets/portraits/${character.officialId}.png`;
+      const hasOriginal = await readFile(localPath(original)).then(
+        () => true,
+        () => false,
+      );
+      const path = challengePortraitPath(character);
+      expect(path, character.id).toBe(hasOriginal ? original : character.assets.portraitPath);
+      await expect(readFile(localPath(path))).resolves.toBeTruthy();
+    }
   });
 
   it("head 一律存在，portrait 与本地立绘基线一一对应", async () => {

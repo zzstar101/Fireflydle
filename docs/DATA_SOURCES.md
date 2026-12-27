@@ -7,12 +7,12 @@ NPC 模式的内容清点、目标建议、合并/排除边界和证据缺口见
 
 ## 结论与覆盖率
 
-当前发布快照截止 **2026-11-11 UTC**，收录国服已正式实装的 **94** 个可玩形态：
+当前发布快照截止 **2026-12-27 UTC**，收录国服已正式实装的 **96** 个可玩形态：
 
-- HoYoverse 官网角色频道中已生效的 89 个形态，包含正式联动角色与 4.7 新角色星神★阿哈。
+- HoYoverse 官网角色频道中已生效的 91 个形态，包含 4.8 联动角色艾莲和耀嘉音。星神★阿哈已使用游戏 ID 1511，站内标识仍为 `aeon-aha`。
 - 官网角色页未单列的 5 个开拓者命途形态。每个命途仅保留一行，男/女游戏 ID 成对合并；不同命途仍是独立猜测对象。
-- 中/英/日名称 282/282，拼音输入和日文罗马字降级均为 94/94；element/path/rarity、阵营层级、首发版本和本地素材也均为 94/94。
-- 共有 23 个官网阵营页签、21 个实际使用的阵营层级组合、32 个正式版本公告、94 个经 SHA-256 校验的本地缩略图。
+- 中/英/日名称 288/288，拼音输入和日文罗马字降级均为 96/96；element/path/rarity、阵营层级、首发版本和本地素材也均为 96/96。
+- 共有 23 个官网阵营页签、22 个实际使用的阵营层级组合、33 个正式版本公告、96 个经 SHA-256 校验的本地缩略图。
 
 机器可读的实际来源修订、API URL、版本公告 ID、合并 ID 和覆盖率见
 [`packages/game-data/src/generated/sync-metadata.json`](../packages/game-data/src/generated/sync-metadata.json)。
@@ -139,6 +139,6 @@ bun run sync:currency-wars
 | `apps/web/public/assets/manifest.json`                    | 每个素材的本地路径、来源 URL、字节数与 SHA-256 |
 | `apps/web/public/assets/manifest.sha256`                  | `manifest.json` 本身的 SHA-256                 |
 
-D1 SQL 按 `versions` → `factions` → `characters` 的顺序发布，三张表都以 `id` UPSERT，且不改写已有行的 `created_at`。每张表完成全量 UPSERT 后才把清单外历史行 soft-disable；角色还会同时清除 `target_eligible`，不会 `DELETE` 任何可能被历史数据引用的记录。这样 fresh D1 与已运行实例使用同一份 seed，都能得到 32 个版本、23 个阵营和 94 个可选角色。
+D1 SQL 按 `versions` → `factions` → `characters` 的顺序发布，三张表都以 `id` UPSERT，且不改写已有行的 `created_at`。每张表完成全量 UPSERT 后才把清单外历史行 soft-disable；角色还会同时清除 `target_eligible`，不会 `DELETE` 任何可能被历史数据引用的记录。这样 fresh D1 与已运行实例使用同一份 seed，都能得到 33 个版本、23 个阵营和 96 个可选角色。
 
 Cloudflare `d1 execute --file` 要求 import 文件不含显式 `BEGIN/COMMIT`，因此每个 UPSERT 和 soft-disable 都是足够小、可重试的独立语句。只有完整同步通过来源、覆盖率、schema 与素材安全阈门后，才会生成并原子替换这份 seed。

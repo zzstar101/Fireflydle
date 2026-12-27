@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { pathRewardImagePositions, pathRewardImages } from "./CollectionPage";
+import { characters } from "@fireflydle/game-data";
+import { assetUrl } from "../../lib/asset-url";
+import { collectionImageSrc, pathRewardImagePositions, pathRewardImages } from "./CollectionPage";
 
 describe("图鉴命途奖励", () => {
   it("每个命途使用对应星神的官方图片", () => {
@@ -29,4 +31,11 @@ describe("图鉴命途奖励", () => {
       elation: "50% 48%",
     });
   });
+});
+
+it("图鉴优先使用高清头像，索引未加载或缺项时使用题库中已发布的头像", () => {
+  const character = characters.find(({ id }) => id === "ellen")!;
+  expect(collectionImageSrc(character, null)).toBe(assetUrl(character.assets.avatarPath));
+  expect(collectionImageSrc(character, {})).toBe(assetUrl(character.assets.avatarPath));
+  expect(collectionImageSrc(character, { ellen: "/hd.webp" })).toBe("/hd.webp");
 });

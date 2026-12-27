@@ -14,9 +14,7 @@ import { EndlessPage } from "./EndlessPage";
 import "./game.css";
 import "./portrait-challenge.css";
 
-type Character = Extract<GameEntitySummary, { element: string; path: string }> & {
-  officialId?: string;
-};
+type Character = Extract<GameEntitySummary, { element: string; path: string }>;
 type Skin = {
   id: string;
   characterId: string;
@@ -26,12 +24,6 @@ type Skin = {
 type PortraitRoster = { characters: Character[]; skins: Skin[] };
 const INITIAL_REVEALED = [3, 60];
 type GuessFeedback = "correct" | "wrong";
-
-function portraitImagePath(character: Character): string {
-  return character.officialId
-    ? `/assets/portraits/${character.officialId}.png`
-    : character.assets.portraitPath;
-}
 
 export default function PortraitChallengePage() {
   const { t } = useTranslation();
@@ -53,7 +45,7 @@ export default function PortraitChallengePage() {
     const selectedVariant = Math.floor(variantSeed * (variants.length + 1));
     return selectedVariant === 0 ? undefined : variants[selectedVariant - 1];
   }, [skins, target, seed]);
-  const targetImagePath = targetSkin?.imagePath || (target ? portraitImagePath(target) : undefined);
+  const targetImagePath = targetSkin?.imagePath || target?.assets.portraitPath;
   const targetImage = targetImagePath ? assetUrl(targetImagePath) : undefined;
   const [revealed, setRevealed] = useState(() => new Set(INITIAL_REVEALED));
   const [guesses, setGuesses] = useState<string[]>([]);
